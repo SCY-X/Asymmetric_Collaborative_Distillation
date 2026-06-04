@@ -168,11 +168,12 @@ If this repo is helpful for your research, please consider citing the paper:
 
 ```BibTeX
 @InProceedings{ACD,
-    author    = {Yi Xie, Huaidong Zhang, Xuandi Luo, Yan Zhou, Shengfeng He},
+    author    = {Xie, Yi and Zhang, Huaidong and Luo, Xuandi and Zhou, Yan and He, Shengfeng},
     title     = {Asymmetric Collaborative Distillation for Asymmetric Image Retrieval},
     booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Findings},
     month     = {June},
     year      = {2026},
+    pages     = {6706-6716}
 }
 ```
 
