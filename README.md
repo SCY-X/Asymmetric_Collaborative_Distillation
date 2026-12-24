@@ -11,7 +11,7 @@ We miscalculated several performance gains and averages in the paper. We sincere
 **1. Performance gains.** We recalculated each gain in percentage points by subtracting the published baseline score from the corresponding ACD score.
 
 <details>
-<summary>View corrected gains and averages</summary>
+<summary>View corrected gains</summary>
 
 | Location | Method | Dataset | Metric | Reported | Corrected |
 |:---|:---|:---|:---|---:|---:|
@@ -25,9 +25,6 @@ We miscalculated several performance gains and averages in the paper. We sincere
 | Table 5, setting 2 | UGD | MSMT17 | ΔR1 | +0.47 | **−0.47** |
 | Sec. 4.3 | Mean (Table 5, setting 1) | MSMT17 | ΔR1 | +1.85 | **+1.48** |
 
-In Table 5, the UGD correction uses the published R1 scores for the second setting (62.28% to 61.81%). The mean in Sec. 4.3 refers to the first setting.
-
-In Sec. 4.1, the number of clothing items in [In-Shop](https://mmlab.ie.cuhk.edu.hk/projects/DeepFashion/InShopRetrieval.html) should read **7,982** instead of 7,986.
 
 </details>
 
