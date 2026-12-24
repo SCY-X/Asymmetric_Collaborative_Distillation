@@ -1,13 +1,47 @@
-This repo is the official implementation of the CVPR-2026 Findings paper: [Asymmetric Collaborative Distillation for Asymmetric Image Retrieval](https://openaccess.thecvf.com/content/CVPR2026F/html/Xie_Asymmetric_Collaborative_Distillation_for_Asymmetric_Image_Retrieval_CVPRF_2026_paper.html).
-The codebase is built upon [AIR-Distiller](https://github.com/SCY-X/D3still), with the main difference being that the gallery network is learnable, while the query network is kept frozen. The query network is initialized either with the pretrained weights released by AIR-Distiller or with weights trained based on its original framework.
+# Asymmetric Collaborative Distillation for Asymmetric Image Retrieval
 
-NOTE: 
-(1) The UGD gain values reported in Table 2 of the paper were mistakenly reported incorrectly.
+Official implementation of [Asymmetric Collaborative Distillation for Asymmetric Image Retrieval](https://openaccess.thecvf.com/content/CVPR2026F/html/Xie_Asymmetric_Collaborative_Distillation_for_Asymmetric_Image_Retrieval_CVPRF_2026_paper.html) (CVPR 2026 Findings).
 
-(2) On the MSMT17 dataset, we fixed an issue where the downsampling stride in the final stage of ResNet-IBN was not set to 1. Based on the corrected architecture, we retrained the ResNet101-IBN model and updated the corresponding ACD results on MSMT17. The new results are shown in the table below.
+ACD builds on [AIR-Distiller](https://github.com/SCY-X/D3still). It trains the gallery network while keeping the query network frozen. We initialize the query network with weights released by AIR-Distiller or trained using its original framework.
+
+## Errata
+
+We miscalculated several performance gains and averages in the paper. We sincerely apologize for these errors and the confusion they caused.
+
+**1. Performance gains.** We recalculated each gain in percentage points by subtracting the published baseline score from the corresponding ACD score. We averaged the gains across all seven methods before rounding.
+
+<details>
+<summary>View corrected gains and averages</summary>
+
+| Location | Method | Dataset | Metric | Reported | Corrected |
+|:---|:---|:---|:---|---:|---:|
+| Table 1 | CSD | CUB-200-2011 | ΔmAP | +1.38 | **+1.27** |
+| Table 1 | CSD | SOP | ΔR1 | +4.08 | **+4.05** |
+| Table 1 | ROP | In-Shop | ΔR1 | +2.59 | **+3.39** |
+| Table 2 | UGD | In-Shop | ΔmAP | +1.00 | **+2.34** |
+| Table 2 | UGD | In-Shop | ΔR1 | +2.22 | **+3.92** |
+| Table 2 | UGD | SOP | ΔmAP | +2.67 | **+3.48** |
+| Table 2 | UGD | SOP | ΔR1 | +4.84 | **+5.29** |
+| Table 5, setting 2 | UGD | MSMT17 | ΔR1 | +0.47 | **−0.47** |
+| Abstract & Sec. 1 | Mean (Table 1) | SOP | ΔmAP | +2.25 | **+2.75** |
+| Abstract & Sec. 1 | Mean (Table 1) | SOP | ΔR1 | +3.78 | **+4.10** |
+| Sec. 4.3 | Mean (Table 5, setting 1) | MSMT17 | ΔR1 | +1.85 | **+1.48** |
+
+In Table 5, the UGD correction uses the published R1 scores for the second setting (62.28% to 61.81%). The mean in Sec. 4.3 refers to the first setting.
+
+In Sec. 4.1, the number of clothing items in [In-Shop](https://mmlab.ie.cuhk.edu.hk/projects/DeepFashion/InShopRetrieval.html) should read **7,982** instead of 7,986.
+
+</details>
+
+**2. ResNet101-IBN on MSMT17.** We set the final-stage downsampling stride to 1, retrained ResNet101-IBN, and updated the ACD results below.
+
+<details>
+<summary>View updated ResNet101-IBN results on MSMT17</summary>
+
+Values in parentheses show the gain over the corresponding baseline in percentage points.
 
 | Method | mAP (%) | R1 (%) |
-|:------:|:-------:|:------:|
+|:---|---:|---:|
 | FitNet | 38.28 | 56.38 |
 | FitNet + ACD | 40.63 (+2.35) | 59.20 (+2.82) |
 | CC | 39.68 | 58.08 |
@@ -23,150 +57,160 @@ NOTE:
 | UGD | 41.98 | 61.22 |
 | UGD + ACD | 41.99 (+0.01) | 61.63 (+0.41) |
 
-### Introduction
+</details>
 
-ACD further improves the following distillation methods on Caltech-UCSD Birds 200 (CUB-200-2011), In-Shop Clothes Retrieval (In-Shop), Stanford Online Products (SOP), MSMT17 and VeRi-776:
-|Method|Publication|YEAR|
-|:---:|:---:|:---:|
-|[FitNet](https://arxiv.org/abs/1412.6550) |ICLR|2015 |
-|[CC](https://openaccess.thecvf.com/content_ICCV_2019/html/Peng_Correlation_Congruence_for_Knowledge_Distillation_ICCV_2019_paper.html) |ICCV| 2019|
-|[CSD](https://openaccess.thecvf.com/content/CVPR2022/html/Wu_Contextual_Similarity_Distillation_for_Asymmetric_Image_Retrieval_CVPR_2022_paper.html) |CVPR|2023 |
-|[RAML](https://openaccess.thecvf.com/content/WACV2023/html/Suma_Large-to-Small_Image_Resolution_Asymmetry_in_Deep_Metric_Learning_WACV_2023_paper.html)|WACV|2023|
-|[ROP](https://openreview.net/forum?id=dYHYXZ3uGdQ)|ICLR|2023|
-|[D3still](https://openaccess.thecvf.com/content/CVPR2024/html/Xie_D3still_Decoupled_Differential_Distillation_for_Asymmetric_Image_Retrieval_CVPR_2024_paper.html) |CVPR|2024|
-|[UGD](https://www.sciencedirect.com/science/article/pii/S0893608025001820) |Neural Networks|2025|
+## Introduction
 
-### Installation
+We evaluate ACD with seven distillation methods on Caltech-UCSD Birds 200 (CUB-200-2011), In-Shop Clothes Retrieval (In-Shop), Stanford Online Products (SOP), MSMT17, and VeRi-776.
 
-Environments:
+| Method | Venue | Year |
+|:---|:---|---:|
+| [FitNet](https://arxiv.org/abs/1412.6550) | ICLR | 2015 |
+| [CC](https://openaccess.thecvf.com/content_ICCV_2019/html/Peng_Correlation_Congruence_for_Knowledge_Distillation_ICCV_2019_paper.html) | ICCV | 2019 |
+| [CSD](https://openaccess.thecvf.com/content/CVPR2022/html/Wu_Contextual_Similarity_Distillation_for_Asymmetric_Image_Retrieval_CVPR_2022_paper.html) | CVPR | 2022 |
+| [RAML](https://openaccess.thecvf.com/content/WACV2023/html/Suma_Large-to-Small_Image_Resolution_Asymmetry_in_Deep_Metric_Learning_WACV_2023_paper.html) | WACV | 2023 |
+| [ROP](https://openreview.net/forum?id=dYHYXZ3uGdQ) | ICLR | 2023 |
+| [D3still](https://openaccess.thecvf.com/content/CVPR2024/html/Xie_D3still_Decoupled_Differential_Distillation_for_Asymmetric_Image_Retrieval_CVPR_2024_paper.html) | CVPR | 2024 |
+| [UGD](https://www.sciencedirect.com/science/article/pii/S0893608025001820) | Neural Networks | 2025 |
+
+## Installation
+
+### Environment
 
 - Python 3.10
 - PyTorch 2.4.1
 - torchvision 0.19.1
 - ptflops 0.7.4
-- cuda 11.8
+- CUDA 11.8
 
-Install the package:
+From the repository root, install the dependencies in your Python environment.
 
+```bash
+python -m pip install -r requirements.txt
 ```
-sudo pip3 install -r requirements.txt
+
+## Getting started
+
+### 0. Download the datasets
+
+Download the prepared datasets from [Baidu Netdisk](https://pan.baidu.com/s/1-Ig5F4fMeABCergfTittYA?pwd=3c4c) or [Google Drive](https://drive.google.com/drive/folders/1CMXqNT3C25_Zy2gyKbC2NJipn90yc2pB?usp=sharing). Extract the archives into your data directory. For example, to extract CUB-200-2011 into `/home/user/data`, run
+
+```bash
+unzip CUB_200_2011.zip -d /home/user/data
 ```
 
-### Getting started
+The resulting directory structure should look like this.
 
-#### 0. download data
-- The dataset has been prepared in the format we read at the link: https://pan.baidu.com/s/1-Ig5F4fMeABCergfTittYA?pwd=3c4c or https://drive.google.com/drive/folders/1CMXqNT3C25_Zy2gyKbC2NJipn90yc2pB?usp=sharing. Please download the data and untar it to `XXXX/data` via `unzip XXXX`. For example,  `unzip CUB_200_2011.zip`. Finally, the data file directory should be as follows:
+```text
+/home/user/data/
+├── CUB_200_2011/
+├── InShop/
+├── Stanford_Online_Products/
+├── MSMT17/
+└── VeRi776/
+```
 
+### 1. Download the teacher models
 
-  XXXX/data/  
-    &nbsp; &nbsp; &nbsp; &nbsp; └── CUB_200_2011  
-    &nbsp; &nbsp; &nbsp; &nbsp; └── InShop  
-    &nbsp; &nbsp; &nbsp; &nbsp; └── Stanford_Online_Products  
-    &nbsp; &nbsp; &nbsp; &nbsp; └── MSMT17  
-    &nbsp; &nbsp; &nbsp; &nbsp; └── VeRi776
+Download the teacher checkpoints from [Baidu Netdisk](https://pan.baidu.com/s/1-LrkEMfUR49iZ-KK-ojR2g?pwd=hmqn) or [Google Drive](https://drive.google.com/drive/folders/1ThCSwQEcGzON9Ju8GXifIZU2MAomcqBO?usp=sharing) and save them in `ACD/download_teacher_ckpts/`.
 
-#### 1. download teacher models
-- Our teacher models are at https://pan.baidu.com/s/1-LrkEMfUR49iZ-KK-ojR2g?pwd=hmqn or https://drive.google.com/drive/folders/1ThCSwQEcGzON9Ju8GXifIZU2MAomcqBO?usp=sharing, please download the checkpoints to `ACD/download_teacher_ckpts`
+### 2. Download the student models
 
-#### 2. download student models
-- Our student models are at https://pan.baidu.com/s/1RHlkgFOdBnthTNxVgeVGRQ?pwd=sn5v or https://drive.google.com/drive/folders/1kOx5OtUalIcs6JAiVG-jo8Jxns2MySPI?usp=sharing, please download the checkpoints to `ACD/download_student_ckpts`
+Download the student checkpoints from [Baidu Netdisk](https://pan.baidu.com/s/1RHlkgFOdBnthTNxVgeVGRQ?pwd=sn5v) or [Google Drive](https://drive.google.com/drive/folders/1kOx5OtUalIcs6JAiVG-jo8Jxns2MySPI?usp=sharing) and save them in `ACD/download_student_ckpts/`.
 
-#### 3. Path setting
-- Please modify the following line in `ACD/tools/train.py`, `ACD/tools/test.py` and `ACD/tools/test_ours.py` :  
-`sys.path.append(os.path.abspath("XXXXX/ACD"))`  
-Replace `"XXXXX/ACD"` with the absolute path of your project to ensure correct module imports.
+### 3. Configure paths
 
- **Example** (assuming the project path is `/home/user/ACD`):  
+Replace `XXXXX/ACD` in the `sys.path.append` call in `ACD/tools/train.py`, `ACD/tools/test.py`, and `ACD/tools/test_ours.py` with the absolute path to your project. For example, if the path is `/home/user/ACD`, use
+
 ```python
-import sys  
-import os  
+import os
+import sys
+
 sys.path.append(os.path.abspath("/home/user/ACD"))
 ```
-- Please set the `ROOT_DIR` path in the configuration file, i.e., XXX.yaml to the absolute path of the `data` folder.  
-  
-**Example** (assuming the data path is `/home/user/data`):  
+
+Set `DATASETS.ROOT_DIR` in the YAML configuration to the absolute path of your data directory. For SOP, the configuration would look like this.
+
 ```yaml
 DATASETS:
   NAMES: "SOP"
   ROOT_DIR: "/home/user/data"
 ```
 
+### 4. Training
 
-#### 4. Training 
-
- ```bash
-  # For example, under the setting where ResNet-101 serves as the gallery network and ResNet-18 serves as the query network, ACD is introduced into the D3 method.
-  python ACD/tools/train.py --cfg Training_Configs/SOP/ResNet101_256x256_ResNet18_64x64/D3.yaml 
-  ```
-
-  - By default, the ImageNet pre-trained model will be used for training. The model will be automatically downloaded from the internet on the first run.  
-  If you want to use a different pre-trained model, modify the `STUDENT_PRETRAIN_PATH` in the YAML configuration file.  
-
-
-#### 5. Evaluation
-
- - During inference, you can first navigate to `ACD/utils/rank_cylib` and run the following commands to enable sorting with C language, which helps reduce inference time:  
+This example trains D3still with ACD on SOP using ResNet-101 (256 × 256) as the gallery network and ResNet-18 (64 × 64) as the query network. Run the command from the repository root.
 
 ```bash
-python3 setup.py build_ext --inplace
-rm -rf build
+python ACD/tools/train.py --cfg Training_Configs/SOP/ResNet101_256x256_ResNet18_64x64/D3.yaml
 ```
 
- ##### 5.1 Asymmetric Image Retrieval Evaluation
+By default, training downloads ImageNet-pretrained weights on the first run. To use a different checkpoint, set `STUDENT_PRETRAIN_PATH` in the YAML configuration.
 
- ```bash
-  # For example, under the setting where ResNet-101 serves as the gallery network and ResNet-18 serves as the query network, ACD is introduced into the D3 method.
-  python ACD/tools/test.py --cfg Training_Configs/SOP/ResNet101_256x256_ResNet18_64x64/D3.yaml 
- ```
+### 5. Evaluation
 
-  ##### 5.2 symmetric Image Retrieval Evaluation
+To speed up ranking, you can build the C extension from the repository root.
 
-To evaluate the performance of symmetric image retrieval, first set the distiller type in the YAML file as:
+```bash
+(
+  cd ACD/utils/rank_cylib || exit 1
+  python3 setup.py build_ext --inplace
+)
+```
+
+#### 5.1 Asymmetric image retrieval
+
+Use the same configuration as in the training example.
+
+```bash
+python ACD/tools/test.py --cfg Training_Configs/SOP/ResNet101_256x256_ResNet18_64x64/D3.yaml
+```
+
+#### 5.2 Symmetric image retrieval
+
+Set the distiller type to `"NONE"` in the YAML configuration.
+
 ```yaml
 DISTILLER:
   TYPE: "NONE"
 ```
 
+Then run the symmetric retrieval evaluation.
+
 ```bash
-# Example: evaluate the setting where ResNet-101 is used as the gallery network
-# and ResNet-18 is used as the query network.
 python ACD/tools/test_ours.py --cfg Training_Configs/SOP/ResNet101_256x256_ResNet18_64x64/D3.yaml
- ```
+```
 
-### Custom Distillation Method
+## Custom distillation method
 
-1. create a python file at `ACD/distillers/` and define the distiller
-  
-  ```python
-  from ._base import Distiller
+1. Create a Python file in `ACD/distillers/` and define a subclass of `Distiller`. Use the following template.
 
-  class MyDistiller(Distiller):
-      def __init__(self, student, teacher, cfg):
-          super(MyDistiller, self).__init__(student, teacher)
-          self.hyper1 = cfg.MyDistiller.hyper1
-          ...
+   ```python
+   from ._base import Distiller
 
-      def forward_train(self, image, kd_student_image, kd_teacher_image, target, kd_target, **kwargs):
-          # return the output logits and a Dict of losses
-          ...
-      # rewrite the get_learnable_parameters function if there are more nn modules for distillation.
-      # rewrite the get_extra_parameters if you want to obtain the extra cost.
-    ...
-  ```
+   class MyDistiller(Distiller):
+       def __init__(self, student, teacher, cfg):
+           super().__init__(student, teacher)
+           self.hyper1 = cfg.MyDistiller.hyper1
 
-2. regist the distiller in `distiller_dict` at `ACD/distillers/__init__.py`
+       def forward_train(
+           self, image, kd_student_image, kd_teacher_image, target, kd_target, **kwargs
+       ):
+           # Implement the forward pass and return logits and a dictionary of losses.
+           raise NotImplementedError
+   ```
 
-3. regist the corresponding hyper-parameters at `ACD/config/defaults.py`
+   If the method adds trainable modules, override `get_learnable_parameters`. To report the extra parameter count, override `get_extra_parameters`.
 
-4. create a new config file and test it.
+2. Register the distiller in `distiller_dict` in `ACD/distillers/__init__.py`.
+3. Define the corresponding hyperparameters in `ACD/config/defaults.py`.
+4. Create a YAML configuration and test the new method.
 
+## Citation
 
+If you use this repository in your research, please consider citing the relevant papers.
 
-# Citation
-
-If this repo is helpful for your research, please consider citing the paper:
-
-```BibTeX
+```bibtex
 @InProceedings{ACD,
     author    = {Xie, Yi and Zhang, Huaidong and Luo, Xuandi and Zhou, Yan and He, Shengfeng},
     title     = {Asymmetric Collaborative Distillation for Asymmetric Image Retrieval},
@@ -177,7 +221,7 @@ If this repo is helpful for your research, please consider citing the paper:
 }
 ```
 
-```BibTeX
+```bibtex
 @InProceedings{Xie_2024_CVPR,
     author    = {Xie, Yi and Lin, Yihong and Cai, Wenjie and Xu, Xuemiao and Zhang, Huaidong and Du, Yong and He, Shengfeng},
     title     = {D3still: Decoupled Differential Distillation for Asymmetric Image Retrieval},
@@ -188,21 +232,22 @@ If this repo is helpful for your research, please consider citing the paper:
 }
 ```
 
-```BibTeX
+```bibtex
 @article{zhang2025unambiguous,
-  title={Unambiguous granularity distillation for asymmetric image retrieval},
-  author={Zhang, Hongrui and Xie, Yi and Zhang, Haoquan and Xu, Cheng and Luo, Xuandi and Chen, Donglei and Xu, Xuemiao and Zhang, Huaidong and Heng, Pheng Ann and He, Shengfeng},
-  journal={Neural Networks},
-  volume={187},
-  pages={107303},
-  year={2025},
-  publisher={Elsevier}
+    title     = {Unambiguous granularity distillation for asymmetric image retrieval},
+    author    = {Zhang, Hongrui and Xie, Yi and Zhang, Haoquan and Xu, Cheng and Luo, Xuandi and Chen, Donglei and Xu, Xuemiao and Zhang, Huaidong and Heng, Pheng Ann and He, Shengfeng},
+    journal   = {Neural Networks},
+    volume    = {187},
+    pages     = {107303},
+    year      = {2025},
+    publisher = {Elsevier}
 }
 ```
 
-# License
+## License
 
-ACD is released under the MIT license. See [LICENSE](LICENSE) for details.
+ACD is released under the [MIT License](LICENSE).
 
-# Acknowledgement
-- Thanks for DKD. We build this library based on the [DKD's codebase](https://github.com/megvii-research/mdistiller).
+## Acknowledgments
+
+We thank the authors of [AIR-Distiller](https://github.com/SCY-X/D3still) and [DKD](https://github.com/megvii-research/mdistiller) for sharing their code.
