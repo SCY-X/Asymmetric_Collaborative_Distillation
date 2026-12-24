@@ -23,8 +23,6 @@ We miscalculated several performance gains and averages in the paper. We sincere
 | Table 2 | UGD | SOP | ΔmAP | +2.67 | **+3.48** |
 | Table 2 | UGD | SOP | ΔR1 | +4.84 | **+5.29** |
 | Table 5, setting 2 | UGD | MSMT17 | ΔR1 | +0.47 | **−0.47** |
-| Abstract & Sec. 1 | Mean (Table 1) | SOP | ΔmAP | +2.25 | **+2.75** |
-| Abstract & Sec. 1 | Mean (Table 1) | SOP | ΔR1 | +3.78 | **+4.10** |
 | Sec. 4.3 | Mean (Table 5, setting 1) | MSMT17 | ΔR1 | +1.85 | **+1.48** |
 
 In Table 5, the UGD correction uses the published R1 scores for the second setting (62.28% to 61.81%). The mean in Sec. 4.3 refers to the first setting.
