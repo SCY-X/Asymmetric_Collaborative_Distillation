@@ -8,7 +8,7 @@ ACD builds on [AIR-Distiller](https://github.com/SCY-X/D3still). It trains the g
 
 We miscalculated several performance gains and averages in the paper. We sincerely apologize for these errors and the confusion they caused.
 
-**1. Performance gains.** We recalculated each gain in percentage points by subtracting the published baseline score from the corresponding ACD score. We averaged the gains across all seven methods before rounding.
+**1. Performance gains.** We recalculated each gain in percentage points by subtracting the published baseline score from the corresponding ACD score.
 
 <details>
 <summary>View corrected gains and averages</summary>
